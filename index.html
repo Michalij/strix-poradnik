@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalacja bota krok po kroku</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 18px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1.25rem; }
+  h2 { margin-top: 2.5rem; border-top: 1px solid #8884; padding-top: 1.25rem; }
+  li { margin: .5rem 0; }
+  pre { background: #8882; padding: .9rem; border-radius: 8px; overflow-x: auto; font-size: 15px; }
+  a { color: #b9791f; overflow-wrap: anywhere; }
+</style>
+<h1>Instalacja bota krok po kroku</h1>
+<p>Rób po kolei. Jedna kropka to jedna rzecz. Nie przeskakuj.</p>
+<p>Całość zajmuje około godziny.</p>
+<h2>Co musisz mieć</h2>
+<ul>
+<li>Komputer z internetem.</li>
+<li>Konto Discord i własny serwer Discord, na którym jesteś właścicielem.</li>
+<li>Klucz pobierania (dostajesz go od sprzedawcy).</li>
+<li>Kod licencji (dostajesz go od sprzedawcy).</li>
+</ul>
+<h2>Ważne zasady</h2>
+<p>Tokeny i klucze to hasła. Nikomu ich nie wysyłaj, także sprzedawcy.</p>
+<p>Załóż NOWE konta Supabase i Vercel, tylko dla bota, na osobnym adresie e-mail.</p>
+<p>Twój serwer zapisuje tokeny do tych kont, żeby bot mógł się sam aktualizować.</p>
+<p>Kto włamie się na serwer, dostanie te konta, więc nie może być na nich nic innego.</p>
+<h2>Krok 1. Darmowy serwer (Oracle)</h2>
+<p>Jeśli masz już serwer VPS z Ubuntu, przejdź do kroku 2.</p>
+<ul>
+<li>Wejdź na <a href="https://www.oracle.com/cloud/free/" target="_blank" rel="noreferrer">https://www.oracle.com/cloud/free/</a> i załóż konto. Oracle poprosi o kartę, żeby sprawdzić, że jesteś człowiekiem.</li>
+<li>Po zalogowaniu kliknij "Create a VM instance".</li>
+<li>W "Image" wybierz "Canonical Ubuntu".</li>
+<li>W "Shape" wybierz "Ampere" (VM.Standard.A1.Flex), 1 OCPU i 6 GB pamięci.</li>
+<li>W "Add SSH keys" kliknij "Save private key". Plik zapisze się w folderze Pobrane.</li>
+<li>Kliknij "Create" i poczekaj, aż pojawi się zielony napis "Running".</li>
+<li>Przepisz "Public IP address". Dalej to jest TWÓJ-ADRES.</li>
+</ul>
+<h2>Krok 2. Wejdź na serwer</h2>
+<ul>
+<li>Na swoim komputerze kliknij Start, wpisz PowerShell i naciśnij Enter.</li>
+<li>Wklej poniższą linię (prawym przyciskiem myszy). Zamień NAZWA-KLUCZA na nazwę pliku klucza, a TWÓJ-ADRES na adres serwera. Naciśnij Enter.</li>
+</ul>
+<pre><code>ssh -i $HOME\Downloads\NAZWA-KLUCZA.key ubuntu@TWÓJ-ADRES</code></pre>
+<ul>
+<li>Jeśli zapyta "Are you sure you want to continue connecting", wpisz yes i Enter.</li>
+<li>Napis na początku linii zmieni się na ubuntu@... Jesteś na serwerze.</li>
+</ul>
+<h2>Krok 3. Załóż konta (w przeglądarce)</h2>
+<ul>
+<li>Supabase: wejdź na <a href="https://supabase.com" target="_blank" rel="noreferrer">https://supabase.com</a>, załóż konto, kliknij "New project". Nazwa dowolna, hasło wygeneruj, region "Europe". Projekt musi być nowy i pusty.</li>
+<li>Vercel: wejdź na <a href="https://vercel.com" target="_blank" rel="noreferrer">https://vercel.com</a> i załóż darmowe konto.</li>
+<li>Discord: nic jeszcze nie rób, instalator powie kiedy.</li>
+</ul>
+<h2>Krok 4. Uruchom instalator</h2>
+<p>Skopiuj CAŁY poniższy blok, wklej w czarnym oknie (na serwerze) i naciśnij Enter.</p>
+<pre><code>cat &gt; install.sh &lt;&lt;'KONIEC'
+#!/bin/sh
+# Installs the bot on an Ubuntu server, or repairs it when run again: sudo sh install.sh
+set -e
+mkdir -p /opt/strix/config
+chmod 700 /opt/strix /opt/strix/config
+cd /opt/strix
+
+if ! command -v docker &gt;/dev/null 2&gt;&amp;1; then
+  echo "Instaluję Dockera..."
+  curl -fsSL https://get.docker.com | sh
+fi
+
+cat &gt; docker-compose.yml &lt;&lt;'YAML'
+services:
+  bot:
+    image: ghcr.io/michalij/strix-bot:stable
+    restart: unless-stopped
+    init: true
+    user: node
+    working_dir: /app/apps/bot
+    command: ['node', '--import', 'tsx', 'src/index.ts']
+    env_file:
+      - path: config/bot.env
+        required: false
+  setup:
+    image: ghcr.io/michalij/strix-bot:stable
+    profiles: [setup]
+    volumes:
+      - ./config:/config
+    command: ['node', '--import', '/app/apps/bot/node_modules/tsx/dist/esm/index.mjs', '/app/installer/setup.mjs']
+YAML
+
+cat &gt; update.sh &lt;&lt;'SH'
+#!/bin/sh
+# Nightly: a new image updates the database, functions and panel first, the bot only after that succeeds.
+cd /opt/strix
+docker compose pull -q || exit 1
+new=$(docker image inspect -f '{{.Id}}' ghcr.io/michalij/strix-bot:stable)
+[ "$new" = "$(cat applied 2&gt;/dev/null)" ] &amp;&amp; exit 0
+docker compose run --rm -T -e STRIX_UPDATE=1 setup || exit 1
+docker compose up -d --force-recreate bot &amp;&amp; echo "$new" &gt; applied
+docker image prune -f &gt;/dev/null
+SH
+
+if ! docker compose pull -q 2&gt;/dev/null; then
+  echo "Wklej KLUCZ POBIERANIA od sprzedawcy i naciśnij Enter (nie będzie go widać):"
+  stty -echo
+  read -r TOKEN
+  stty echo
+  echo "$TOKEN" | docker login ghcr.io -u michalij --password-stdin
+  docker compose pull
+fi
+
+docker compose run --rm setup
+docker compose up -d --force-recreate bot
+docker image inspect -f '{{.Id}}' ghcr.io/michalij/strix-bot:stable &gt; applied
+echo "30 4 * * * root sh /opt/strix/update.sh &gt;&gt; /var/log/strix-update.log 2&gt;&amp;1" &gt; /etc/cron.d/strix
+
+echo
+echo "Bot działa. Ostatnie linie z jego dziennika:"
+sleep 5
+docker compose logs --tail 15 bot
+KONIEC
+sudo sh install.sh</code></pre>
+<p>Pierwszy raz potrwa kilka minut.</p>
+<p>Najpierw instalator poprosi o klucz pobierania. Potem zacznie zadawać pytania.</p>
+<p>Przy wklejaniu kluczy nie widać liter. To normalne. Wklej raz i naciśnij Enter.</p>
+<h2>Krok 5. Odpowiadaj na pytania</h2>
+<p>Instalator sam mówi, gdzie kliknąć. W skrócie będzie chciał:</p>
+<ul>
+<li>Token Supabase: <a href="https://supabase.com/dashboard/account/tokens" target="_blank" rel="noreferrer">https://supabase.com/dashboard/account/tokens</a>, przycisk "Generate new token", ważność "Never".</li>
+<li>Token bota: <a href="https://discord.com/developers/applications" target="_blank" rel="noreferrer">https://discord.com/developers/applications</a>, "New Application", po lewej "Bot", "Reset Token".</li>
+<li>Na tej samej stronie włącz "Server Members Intent" i "Message Content Intent", potem "Save Changes".</li>
+<li>Client Secret: po lewej "OAuth2", "Reset Secret".</li>
+<li>Adres do "Redirects": instalator go wypisze. Skopiuj i wklej na stronie Discorda.</li>
+<li>Token Vercela: <a href="https://vercel.com/account/tokens" target="_blank" rel="noreferrer">https://vercel.com/account/tokens</a>, "Create Token", ważność "No Expiration".</li>
+<li>Nazwę strony: małe litery i myślniki.</li>
+<li>Domenę: jeśli jej nie masz, po prostu naciśnij Enter.</li>
+</ul>
+<h2>Krok 6. Zaproś bota</h2>
+<ul>
+<li>Instalator wypisze link. Skopiuj go do przeglądarki, wybierz swój serwer, kliknij "Autoryzuj".</li>
+<li>Na Discordzie: Ustawienia serwera, Role. Przeciągnij rolę bota na samą górę listy.</li>
+</ul>
+<h2>Krok 7. Wpisz kod licencji</h2>
+<ul>
+<li>Otwórz adres strony, który wypisał instalator.</li>
+<li>Kliknij "Zaloguj przez Discord".</li>
+<li>W polu "Wprowadź kod licencji" wklej swój kod i kliknij "Aktywuj".</li>
+<li>Po kilkunastu sekundach otworzy się panel. Koniec.</li>
+</ul>
+<h2>Aktualizacje</h2>
+<p>Nic nie robisz. Instalują się same w nocy.</p>
+<p>Nie usuwaj tokenów Supabase i Vercel, bo aktualizacje przestaną działać.</p>
+<h2>Gdy coś nie działa</h2>
+<ul>
+<li>Instalator się przerwał: wpisz "sudo sh install.sh" jeszcze raz. Nic się nie zepsuje.</li>
+<li>Bot nie jest online na Discordzie: wklej poniższą linię, zrób zrzut ekranu i wyślij sprzedawcy. Sprawdź najpierw, że nie widać na nim kluczy.</li>
+</ul>
+<pre><code>cd /opt/strix &amp;&amp; sudo docker compose logs --tail 40 bot</code></pre>
+<ul>
+<li>Aktualizacja się nie zainstalowała: wklej poniższą linię i przeczytaj ostatni komunikat.</li>
+</ul>
+<pre><code>sudo tail -30 /var/log/strix-update.log</code></pre>
+<ul>
+<li>Strona pokazuje "Nie ma takiego kodu licencji": sprawdź, czy wkleiłeś cały kod.</li>
+</ul>
+</html>
