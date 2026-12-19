@@ -72,8 +72,13 @@
 <li>Przepisz "Public IP address". Dalej to jest TWÓJ-ADRES.</li>
 </ul>
 <h2>Gdy Oracle pisze "Out of capacity"</h2>
-<p>To znaczy, że w tej chwili nie ma wolnych darmowych serwerów. To nie Twój błąd.</p>
-<p>Wróć do ekranu "Basic information", wybierz inne "Availability domain" i spróbuj jeszcze raz. Jeśli nic nie daje, spróbuj za kilka godzin.</p>
+<p>To znaczy, że w tej chwili nie ma wolnych darmowych serwerów tego typu. To nie Twój błąd.</p>
+<ul>
+<li>Wróć do ekranu "Basic information", wybierz inne "Availability domain" (AD-2 albo AD-3) i spróbuj jeszcze raz.</li>
+<li>Nie pomogło? Weź drugą darmową maszynę, mniejszą. Kliknij "Change shape", "Virtual machine", "Specialty and previous generation" i zaznacz "VM.Standard.E2.1.Micro". Botowi wystarczy, instalator sam doda jej pamięci. Reszta kroków jest taka sama.</li>
+<li>Jeśli przy tej maszynie przycisk jest szary, wybierz inne "Availability domain" (jest dostępna tylko w jednym).</li>
+<li>Możesz też spróbować za kilka godzin z maszyną Ampere.</li>
+</ul>
 <h2>Ważne: Oracle może wyłączyć nieużywany darmowy serwer</h2>
 <p>Oracle może zabrać darmowy serwer, który przez 7 dni prawie nic nie robi, a mały bot tak może wyglądać.</p>
 <p>Żeby tego uniknąć, możesz przełączyć konto na płatne ("Pay As You Go" w "Billing"). Darmowe zasoby dalej nic nie kosztują, płacisz tylko, jeśli weźmiesz coś ponad darmowy limit.</p>
@@ -106,6 +111,13 @@ set -e
 mkdir -p /opt/strix/config
 chmod 700 /opt/strix /opt/strix/config
 cd /opt/strix
+
+# a 1 GB server (Oracle E2.1.Micro) needs swap, or the installer runs out of memory
+if [ "$(awk '/MemTotal/{print $2}' /proc/meminfo)" -lt 2000000 ] &amp;&amp; [ -z "$(swapon --show)" ]; then
+  echo "Mało pamięci, dodaję 2 GB pliku wymiany..."
+  fallocate -l 2G /swapfile &amp;&amp; chmod 600 /swapfile &amp;&amp; mkswap /swapfile &amp;&amp; swapon /swapfile &amp;&amp;
+    echo '/swapfile none swap sw 0 0' &gt;&gt; /etc/fstab
+fi
 
 if ! command -v docker &gt;/dev/null 2&gt;&amp;1; then
   echo "Instaluję Dockera..."
