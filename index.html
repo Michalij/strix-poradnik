@@ -184,12 +184,12 @@ sudo sh install.sh</code></pre>
 <h2>Krok 5. Odpowiadaj na pytania</h2>
 <p>Instalator sam mówi, gdzie kliknąć. W skrócie będzie chciał:</p>
 <ul>
-<li>Token Supabase: <a href="https://supabase.com/dashboard/account/tokens" target="_blank" rel="noreferrer">https://supabase.com/dashboard/account/tokens</a>, przycisk "Generate new token", ważność "Never".</li>
+<li>Token Supabase: <a href="https://supabase.com/dashboard/account/tokens" target="_blank" rel="noreferrer">https://supabase.com/dashboard/account/tokens</a>, przycisk "Generate new token", ważność "Never". Jeśli pyta o uprawnienia (permissions), zaznacz WSZYSTKIE, z pełnym dostępem.</li>
 <li>Token bota: <a href="https://discord.com/developers/applications" target="_blank" rel="noreferrer">https://discord.com/developers/applications</a>, "New Application", po lewej "Bot", "Reset Token".</li>
 <li>Na tej samej stronie włącz "Server Members Intent" i "Message Content Intent", potem "Save Changes".</li>
 <li>Client Secret: po lewej "OAuth2", "Reset Secret".</li>
 <li>Adres do "Redirects": instalator go wypisze. Skopiuj i wklej na stronie Discorda.</li>
-<li>Token Vercela: <a href="https://vercel.com/account/tokens" target="_blank" rel="noreferrer">https://vercel.com/account/tokens</a>, "Create Token", ważność "No Expiration".</li>
+<li>Token Vercela: <a href="https://vercel.com/account/tokens" target="_blank" rel="noreferrer">https://vercel.com/account/tokens</a>, "Create Token", ważność "No Expiration", a jako zakres (Scope) wybierz całe swoje konto.</li>
 <li>Nazwę strony: małe litery i myślniki.</li>
 <li>Domenę: jeśli jej nie masz, po prostu naciśnij Enter.</li>
 </ul>
@@ -207,6 +207,8 @@ sudo sh install.sh</code></pre>
 </ul>
 <h2>Aktualizacje</h2>
 <p>Nic nie robisz. Instalują się same w nocy.</p>
+<p>Jeśli sprzedawca prosi, żeby zaktualizować od razu, wejdź na serwer i wklej:</p>
+<pre><code>sudo sh /opt/strix/update.sh</code></pre>
 <p>Nie usuwaj tokenów Supabase i Vercel, bo aktualizacje przestaną działać.</p>
 <h2>Gdy coś nie działa</h2>
 <ul>
