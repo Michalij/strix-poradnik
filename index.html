@@ -28,21 +28,65 @@
 <p>Kto włamie się na serwer, dostanie te konta, więc nie może być na nich nic innego.</p>
 <h2>Krok 1. Darmowy serwer (Oracle)</h2>
 <p>Jeśli masz już serwer VPS z Ubuntu, przejdź do kroku 2.</p>
+<p>Napisy na stronie Oracle są po angielsku. Klikaj dokładnie te w cudzysłowie.</p>
+<h2>1A. Konto</h2>
 <ul>
 <li>Wejdź na <a href="https://www.oracle.com/cloud/free/" target="_blank" rel="noreferrer">https://www.oracle.com/cloud/free/</a> i załóż konto. Oracle poprosi o kartę, żeby sprawdzić, że jesteś człowiekiem.</li>
-<li>Po zalogowaniu kliknij "Create a VM instance".</li>
-<li>W "Image" wybierz "Canonical Ubuntu".</li>
-<li>W "Shape" wybierz "Ampere" (VM.Standard.A1.Flex), 1 OCPU i 6 GB pamięci.</li>
-<li>W "Add SSH keys" kliknij "Save private key". Plik zapisze się w folderze Pobrane.</li>
-<li>Kliknij "Create" i poczekaj, aż pojawi się zielony napis "Running".</li>
+<li>Przy "Home region" wybierz coś blisko, np. Frankfurt. Potem nie da się tego zmienić.</li>
+</ul>
+<h2>1B. Najpierw sieć (bez niej serwera nie da się utworzyć)</h2>
+<ul>
+<li>Kliknij trzy kreski w lewym górnym rogu, potem "Networking", potem "Virtual cloud networks".</li>
+<li>Kliknij "Start VCN Wizard" (czasem jest w menu "Actions").</li>
+<li>Zaznacz "Create VCN with Internet Connectivity" i kliknij "Start VCN Wizard".</li>
+<li>W "Name" wpisz: siecbota</li>
+<li>Reszty nie ruszaj. Kliknij "Next", potem "Create".</li>
+<li>Poczekaj, aż wszystko będzie miało zielone znaczki.</li>
+</ul>
+<h2>1C. Serwer - ekran "Basic information"</h2>
+<ul>
+<li>Trzy kreski, "Compute", "Instances", przycisk "Create instance".</li>
+<li>"Name": bot</li>
+<li>"Image and shape": kliknij "Change image", wybierz "Ubuntu", potem "Canonical Ubuntu 24.04" (nie "Minimal") i "Select image".</li>
+<li>Kliknij "Change shape", wybierz "Virtual machine", "Ampere", zaznacz "VM.Standard.A1.Flex". Ustaw 1 OCPU i 6 GB pamięci. Kliknij "Select shape".</li>
+<li>Kliknij "Next".</li>
+</ul>
+<h2>1D. Serwer - ekran "Security"</h2>
+<ul>
+<li>Nic nie ruszaj. Kliknij "Next".</li>
+</ul>
+<h2>1E. Serwer - ekran "Networking"</h2>
+<ul>
+<li>"VNIC name": zostaw puste.</li>
+<li>"Primary network": zaznacz "Select existing virtual cloud network" i wybierz siecbota.</li>
+<li>"Subnet": zaznacz "Select existing subnet" i wybierz tę, która ma w nazwie "public" (NIE "private").</li>
+<li>"Automatically assign public IPv4 address" musi być włączone. Jeśli jest szare, masz wybraną złą podsieć.</li>
+<li>Niżej, w "Add SSH keys", zaznacz "Generate a key pair for me" i kliknij "Save private key". Plik zapisze się w folderze Pobrane. Bez niego nie wejdziesz na serwer, a drugi raz go nie pobierzesz.</li>
+<li>Kliknij "Next".</li>
+</ul>
+<h2>1F. Serwer - "Storage" i koniec</h2>
+<ul>
+<li>Na ekranie "Storage" nic nie ruszaj. Kliknij "Next".</li>
+<li>Kliknij "Create".</li>
+<li>Poczekaj, aż pojawi się zielony napis "Running".</li>
 <li>Przepisz "Public IP address". Dalej to jest TWÓJ-ADRES.</li>
 </ul>
+<h2>Gdy Oracle pisze "Out of capacity"</h2>
+<p>To znaczy, że w tej chwili nie ma wolnych darmowych serwerów. To nie Twój błąd.</p>
+<p>Wróć do ekranu "Basic information", wybierz inne "Availability domain" i spróbuj jeszcze raz. Jeśli nic nie daje, spróbuj za kilka godzin.</p>
+<h2>Ważne: Oracle może wyłączyć nieużywany darmowy serwer</h2>
+<p>Oracle może zabrać darmowy serwer, który przez 7 dni prawie nic nie robi, a mały bot tak może wyglądać.</p>
+<p>Żeby tego uniknąć, możesz przełączyć konto na płatne ("Pay As You Go" w "Billing"). Darmowe zasoby dalej nic nie kosztują, płacisz tylko, jeśli weźmiesz coś ponad darmowy limit.</p>
 <h2>Krok 2. Wejdź na serwer</h2>
 <ul>
 <li>Na swoim komputerze kliknij Start, wpisz PowerShell i naciśnij Enter.</li>
 <li>Wklej poniższą linię (prawym przyciskiem myszy). Zamień NAZWA-KLUCZA na nazwę pliku klucza, a TWÓJ-ADRES na adres serwera. Naciśnij Enter.</li>
 </ul>
 <pre><code>ssh -i $HOME\Downloads\NAZWA-KLUCZA.key ubuntu@TWÓJ-ADRES</code></pre>
+<ul>
+<li>Jeśli zobaczysz "UNPROTECTED PRIVATE KEY FILE", wklej poniższą linię, a potem jeszcze raz linię z "ssh".</li>
+</ul>
+<pre><code>icacls $HOME\Downloads\NAZWA-KLUCZA.key /inheritance:r /grant:r "$($env:USERNAME):R"</code></pre>
 <ul>
 <li>Jeśli zapyta "Are you sure you want to continue connecting", wpisz yes i Enter.</li>
 <li>Napis na początku linii zmieni się na ubuntu@... Jesteś na serwerze.</li>
