@@ -159,7 +159,9 @@ SH
 if ! docker compose pull -q 2&gt;/dev/null; then
   echo "Wklej KLUCZ POBIERANIA od sprzedawcy i naciśnij Enter (nie będzie go widać):"
   stty -echo
-  read -r TOKEN
+  # the pasted block leaves an empty Enter behind, so wait for a line with something in it
+  TOKEN=
+  while [ -z "$TOKEN" ]; do read -r TOKEN || break; done
   stty echo
   echo "$TOKEN" | docker login ghcr.io -u michalij --password-stdin
   docker compose pull
