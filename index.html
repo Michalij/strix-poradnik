@@ -18,11 +18,11 @@
 <ul>
 <li>Komputer z internetem.</li>
 <li>Konto Discord i własny serwer Discord, na którym jesteś właścicielem.</li>
-<li>Klucz pobierania (dostajesz go od sprzedawcy).</li>
-<li>Kod licencji (dostajesz go od sprzedawcy).</li>
+<li>Klucz pobierania (dostajesz go od: <a href="https://discord.com/users/699636560114614362">Michalij</a>).</li>
+<li>Kod licencji (dostajesz go od: <a href="https://discord.com/users/699636560114614362">Michalij</a>).</li>
 </ul>
 <h2>Ważne zasady</h2>
-<p>Tokeny i klucze to hasła. Nikomu ich nie wysyłaj, także sprzedawcy.</p>
+<p>Tokeny i klucze to hasła. Nikomu ich nie wysyłaj, <a href="https://discord.com/users/699636560114614362">Michalij</a> też ich nie potrzebuje.</p>
 <p>Załóż NOWE konta Supabase i Vercel, tylko dla bota, na osobnym adresie e-mail.</p>
 <p>Twój serwer zapisuje tokeny do tych kont, żeby bot mógł się sam aktualizować.</p>
 <p>Kto włamie się na serwer, dostanie te konta, więc nie może być na nich nic innego.</p>
@@ -157,7 +157,7 @@ docker image prune -f &gt;/dev/null
 SH
 
 if ! docker compose pull -q 2&gt;/dev/null; then
-  echo "Wklej KLUCZ POBIERANIA od sprzedawcy i naciśnij Enter (nie będzie go widać):"
+  echo "Wklej KLUCZ POBIERANIA (od: Michalij) i naciśnij Enter (nie będzie go widać):"
   stty -echo
   # the pasted block leaves an empty Enter behind, so wait for a line with something in it
   TOKEN=
@@ -207,13 +207,13 @@ sudo sh install.sh</code></pre>
 </ul>
 <h2>Aktualizacje</h2>
 <p>Nic nie robisz. Instalują się same w nocy.</p>
-<p>Jeśli sprzedawca prosi, żeby zaktualizować od razu, wejdź na serwer i wklej:</p>
+<p>Jeśli <a href="https://discord.com/users/699636560114614362">Michalij</a> prosi, żeby zaktualizować od razu, wejdź na serwer i wklej:</p>
 <pre><code>sudo sh /opt/strix/update.sh</code></pre>
 <p>Nie usuwaj tokenów Supabase i Vercel, bo aktualizacje przestaną działać.</p>
 <h2>Gdy coś nie działa</h2>
 <ul>
 <li>Instalator się przerwał: wpisz "sudo sh install.sh" jeszcze raz. Nic się nie zepsuje.</li>
-<li>Bot nie jest online na Discordzie: wklej poniższą linię, zrób zrzut ekranu i wyślij sprzedawcy. Sprawdź najpierw, że nie widać na nim kluczy.</li>
+<li>Bot nie jest online na Discordzie: wklej poniższą linię, zrób zrzut ekranu i wyślij do: <a href="https://discord.com/users/699636560114614362">Michalij</a>. Sprawdź najpierw, że nie widać na nim kluczy.</li>
 </ul>
 <pre><code>sudo sh -c 'cd /opt/strix &amp;&amp; docker compose logs --tail 40 bot'</code></pre>
 <ul>
